@@ -1,0 +1,304 @@
+Build a modern, premium, fully responsive web application called "VersaAI".
+
+VersaAI is an AI-powered study assistant for students.
+
+IMPORTANT:
+This is FRONTEND ONLY.
+Do not implement backend functionality, APIs, databases, authentication, AI integration, file processing, or payment systems yet.
+
+Focus entirely on creating a beautiful, polished, production-quality UI/UX.
+
+---
+
+## BRAND
+
+App Name: VersaAI
+
+Tagline:
+"Your AI Study Companion"
+
+Design Goals:
+
+* Modern
+* Professional
+* Student-friendly
+* Premium
+* Clean
+* Fast
+* Responsive
+* Accessible
+
+The design should feel like a combination of:
+
+* ChatGPT
+* Notion
+* Duolingo (slightly)
+* Modern SaaS dashboards
+
+---
+
+## RESPONSIVE DESIGN
+
+The app must work perfectly on:
+
+* Mobile phones
+* Tablets
+* Laptops
+* Desktop monitors
+
+Mobile:
+
+* Bottom navigation bar
+* Touch-friendly design
+* Large buttons
+
+Desktop:
+
+* Left sidebar navigation
+* Main content area
+* Right utility panel
+
+---
+
+## PAGES
+
+Create the following pages/screens:
+
+1. Home Dashboard
+
+Show:
+
+* Welcome section
+* Daily study streak
+* Study statistics cards
+* Quick access buttons
+* Recent activity
+
+Statistics cards:
+
+* Messages Used Today
+* PDFs Uploaded
+* Images Uploaded
+* Quizzes Generated
+* Flashcards Created
+
+Use realistic sample data.
+
+---
+
+2. AI Chat Page
+
+ChatGPT-style layout.
+
+Include:
+
+* Chat history area
+* User messages
+* AI messages
+* Message input field
+* Send button
+* Suggested prompts
+
+Sample prompts:
+
+* Explain recursion simply
+* Summarize my notes
+* Help me prepare for exams
+* Generate a quiz
+
+---
+
+3. PDF Study Page
+
+Include:
+
+* Large upload zone
+* Drag and drop UI
+* Upload button
+* Uploaded file cards
+* Summary preview section
+
+Use mock data only.
+
+---
+
+4. Image Study Page
+
+Include:
+
+* Upload image area
+* Image preview cards
+* AI analysis preview
+* Study notes preview
+
+Use mock content.
+
+---
+
+5. Quiz Generator Page
+
+Include:
+
+* Generated quiz cards
+* Multiple choice questions
+* Score preview
+* Progress indicators
+
+---
+
+6. Flashcards Page
+
+Include:
+
+* Flashcard deck UI
+* Flip card animation
+* Previous / Next controls
+* Study progress tracker
+
+---
+
+7. Profile Page
+
+Include:
+
+* Avatar placeholder
+* Username
+* Study streak
+* Usage statistics
+* Theme Studio access
+
+---
+
+## THEME SYSTEM
+
+Create TWO methods for changing themes.
+
+Method 1:
+Quick Theme Switcher
+
+A theme icon in the top navigation bar.
+
+One-click switching between:
+
+* Light
+* Dark
+* Professional
+* Pastel
+* Space
+
+Method 2:
+Theme Studio
+
+A dedicated Theme Studio page.
+
+Display visual preview cards for:
+
+* Light
+* Dark
+* Professional
+* Pastel
+* Cyberpunk
+* Space
+* Dreamy
+* Nature
+* Glass
+* Cute
+* Fun
+
+Users can preview themes visually.
+
+---
+
+## CUSTOM THEME BUILDER
+
+Inside Theme Studio create:
+
+Color Selection
+
+* Blue
+* Purple
+* Pink
+* Green
+* Orange
+
+Layout Styles
+
+* Professional
+* Modern
+* Minimal
+* Fun
+
+Background Styles
+
+* Solid
+* Gradient
+* Stars
+* Floating Shapes
+
+Card Styles
+
+* Flat
+* Glassmorphism
+* Soft
+* Neon
+
+Allow users to save custom themes.
+
+Show example saved themes:
+
+* Galaxy Study
+* Dreamland
+* Sakura
+* Night Hacker
+
+---
+
+## ANIMATIONS
+
+Add:
+
+* Smooth page transitions
+* Hover effects
+* Theme transition animations
+* Floating background elements
+* Modern loading skeletons
+* Card hover effects
+
+Animations should feel premium and smooth.
+
+---
+
+## ICONS
+
+Use modern icons throughout.
+
+Examples:
+
+* AI Chat
+* PDF Study
+* Image Study
+* Quizzes
+* Flashcards
+* Themes
+* Profile
+
+---
+
+## DEFAULT THEME
+
+Default theme should be:
+
+Professional Dark
+
+Dark background
+Clean cards
+Blue accent color
+Modern AI-product appearance
+
+---
+
+## OUTPUT
+
+Generate a complete frontend prototype with polished styling and realistic mock data.
+
+The result should look like a real AI startup product ready for backend integration.
