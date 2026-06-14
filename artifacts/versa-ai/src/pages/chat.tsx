@@ -1,121 +1,252 @@
-import { useState } from "react";
+import { useState, useRef, useEffect } from "react";
 import { motion } from "framer-motion";
-import { Send, Bot, User as UserIcon } from "lucide-react";
+import { Send, Copy, BookOpen, Cpu, FileText, Target, Sparkles, Plus, Paperclip } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
 
-const INITIAL_MESSAGES = [
-  { id: 1, role: "user", content: "Can you explain recursion to me like I'm 5?" },
-  { id: 2, role: "ai", content: "Imagine you have a big box that is locked, and the key is inside another box, which might be inside another box. \n\nRecursion is like opening the first box, finding another box inside, and deciding to use the exact same 'box-opening' strategy on the new box. You keep doing this over and over until you finally find the key! \n\nIn programming, it's a function that calls itself until it reaches a stopping point (called the base case)." },
-];
+const INITIAL_MESSAGES: Array<{id: number, role: "user" | "ai", content: string}> = [];
 
 const SUGGESTIONS = [
-  "Explain recursion simply",
-  "Summarize my notes",
-  "Help me prepare for exams",
-  "Generate a quiz"
+  { icon: BookOpen, title: "Explain a difficult topic", subtitle: "Break down complex concepts" },
+  { icon: Cpu, title: "Create flashcards from notes", subtitle: "Turn your notes into study cards" },
+  { icon: FileText, title: "Summarize my chapter", subtitle: "Get the key points instantly" },
+  { icon: Target, title: "Generate a quiz", subtitle: "Test your knowledge" },
+  { icon: Sparkles, title: "Help me understand this", subtitle: "Guided explanations step by step" }
+];
+
+const MOCK_RESPONSES = [
+  "Great question! Let me break that down for you. Recursion is a programming technique where a function calls itself to solve smaller versions of the same problem. Think of it like Russian nesting dolls — each doll contains a smaller version of itself until you reach the smallest one.",
+  "I've analyzed your question. Here's what you need to know: The key concept here involves understanding the fundamental principles. Let me walk you through it step by step...",
+  "Excellent! Based on your study history, this connects to topics you've been exploring. The answer involves three main components: first, understanding the basics; second, applying the concept; and third, testing your knowledge with practice problems."
 ];
 
 export default function Chat() {
-  const [messages, setMessages] = useState(INITIAL_MESSAGES);
+  const [messages, setMessages] = useState<Array<{id: number, role: "user"|"ai", content: string}>>(INITIAL_MESSAGES);
   const [input, setInput] = useState("");
+  const [isTyping, setIsTyping] = useState(false);
+  const messagesEndRef = useRef<HTMLDivElement>(null);
+  const mockResponseIndex = useRef(0);
+  const textareaRef = useRef<HTMLTextAreaElement>(null);
 
-  const handleSend = (e?: React.FormEvent) => {
-    if (e) e.preventDefault();
-    if (!input.trim()) return;
+  const scrollToBottom = () => {
+    messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
+  };
 
-    setMessages([...messages, { id: Date.now(), role: "user", content: input }]);
+  useEffect(() => {
+    scrollToBottom();
+  }, [messages, isTyping]);
+
+  const handleInput = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
+    setInput(e.target.value);
+    e.target.style.height = "auto";
+    e.target.style.height = `${Math.min(e.target.scrollHeight, 200)}px`;
+  };
+
+  const handleSendPrompt = (promptText: string) => {
+    if (isTyping) return;
     setInput("");
+    if (textareaRef.current) {
+      textareaRef.current.style.height = "auto";
+    }
     
-    // Mock AI response
+    setMessages(prev => [...prev, { id: Date.now(), role: "user", content: promptText }]);
+    setIsTyping(true);
+    
     setTimeout(() => {
+      const responseText = MOCK_RESPONSES[mockResponseIndex.current];
+      mockResponseIndex.current = (mockResponseIndex.current + 1) % MOCK_RESPONSES.length;
+      
       setMessages(prev => [...prev, { 
         id: Date.now() + 1, 
         role: "ai", 
-        content: "I'd be happy to help with that! However, I'm currently operating in demo mode. Try exploring the other features in the sidebar!" 
+        content: responseText 
       }]);
-    }, 1000);
+      setIsTyping(false);
+    }, 1200);
   };
+
+  const handleSend = (e?: React.FormEvent) => {
+    if (e) e.preventDefault();
+    if (!input.trim() || isTyping) return;
+    handleSendPrompt(input.trim());
+  };
+
+  const handleKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
+    if (e.key === "Enter" && !e.shiftKey) {
+      e.preventDefault();
+      handleSend();
+    }
+  };
+
+  const LogoMark = () => (
+    <div className="relative w-16 h-16 flex items-center justify-center animate-logo-pulse rounded-xl mx-auto mb-6" style={{
+      background: 'linear-gradient(135deg, hsl(var(--primary)), hsl(var(--primary) / 0.7))'
+    }}>
+      <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" className="w-8 h-8 text-white">
+        <path d="M4 6L12 20L20 6" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"/>
+        <path d="M9 16H15" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"/>
+      </svg>
+    </div>
+  );
 
   return (
     <motion.div 
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
-      className="flex h-[calc(100vh-8rem)] bg-card border rounded-xl overflow-hidden shadow-sm"
+      className="flex h-[calc(100vh-8rem)] bg-background overflow-hidden relative"
     >
-      {/* History Sidebar (Hidden on mobile) */}
-      <div className="hidden lg:flex w-64 border-r flex-col bg-muted/20">
-        <div className="p-4 font-semibold text-sm border-b">Chat History</div>
-        <div className="flex-1 overflow-y-auto p-2 space-y-2">
-          <div className="p-2 text-sm bg-primary/10 text-primary rounded-md cursor-pointer font-medium">
-            Recursion Explained
+      {messages.length > 0 && (
+        <div className="hidden lg:flex w-64 border-r flex-col bg-muted/10 rounded-l-xl">
+          <div className="p-4 flex items-center justify-between border-b">
+            <span className="font-semibold text-sm">Chats</span>
+            <Button variant="outline" size="sm" onClick={() => setMessages([])} className="h-8 text-xs gap-1">
+              <Plus className="w-3 h-3" /> New
+            </Button>
           </div>
-          <div className="p-2 text-sm text-muted-foreground hover:bg-muted rounded-md cursor-pointer transition-colors">
-            Physics Chapter 3 Notes
-          </div>
-          <div className="p-2 text-sm text-muted-foreground hover:bg-muted rounded-md cursor-pointer transition-colors">
-            History Essay Ideas
+          <div className="flex-1 overflow-y-auto p-3 space-y-1">
+            <div className="p-2.5 text-sm bg-primary/10 text-primary rounded-lg cursor-pointer font-medium truncate">
+              Recursion Explained
+            </div>
+            <div className="p-2.5 text-sm text-muted-foreground hover:bg-muted/50 rounded-lg cursor-pointer transition-colors truncate">
+              Physics Chapter 3
+            </div>
+            <div className="p-2.5 text-sm text-muted-foreground hover:bg-muted/50 rounded-lg cursor-pointer transition-colors truncate">
+              History Essay Ideas
+            </div>
           </div>
         </div>
-      </div>
+      )}
 
-      {/* Main Chat Area */}
-      <div className="flex-1 flex flex-col relative">
+      <div className="flex-1 flex flex-col relative w-full rounded-r-xl border border-l-0 border-transparent shadow-sm bg-card/30">
         <div className="flex-1 overflow-y-auto p-4 lg:p-6 space-y-6">
-          {messages.map((msg, i) => (
-            <motion.div 
-              key={msg.id}
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              className={`flex gap-4 max-w-3xl ${msg.role === "user" ? "ml-auto flex-row-reverse" : "mr-auto"}`}
-            >
-              <div className={`w-8 h-8 rounded-full flex items-center justify-center shrink-0 ${
-                msg.role === "user" ? "bg-primary text-primary-foreground" : "bg-blue-600 text-white"
-              }`}>
-                {msg.role === "user" ? <UserIcon className="w-4 h-4" /> : <Bot className="w-4 h-4" />}
+          {messages.length === 0 ? (
+            <div className="flex flex-col items-center justify-center h-full max-w-4xl mx-auto px-4">
+              <LogoMark />
+              <h1 className="text-3xl font-bold text-center mb-2">What would you like to learn today?</h1>
+              <p className="text-muted-foreground text-center mb-10">Upload notes, ask questions, generate quizzes, and study smarter.</p>
+              
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 w-full">
+                {SUGGESTIONS.map((s, i) => (
+                  <div 
+                    key={i} 
+                    onClick={() => handleSendPrompt(s.title)}
+                    className="rounded-xl border bg-card/50 p-4 cursor-pointer hover:border-primary hover:bg-primary/5 transition-all flex flex-col gap-2 group"
+                  >
+                    <s.icon className="w-5 h-5 text-muted-foreground group-hover:text-primary transition-colors" />
+                    <div>
+                      <h3 className="font-semibold text-sm">{s.title}</h3>
+                      <p className="text-xs text-muted-foreground">{s.subtitle}</p>
+                    </div>
+                  </div>
+                ))}
               </div>
-              <div className={`p-4 rounded-2xl text-sm leading-relaxed whitespace-pre-wrap shadow-sm ${
-                msg.role === "user" 
-                  ? "bg-primary text-primary-foreground rounded-tr-sm" 
-                  : "bg-muted rounded-tl-sm border"
-              }`}>
-                {msg.content}
-              </div>
-            </motion.div>
-          ))}
-        </div>
-
-        <div className="p-4 bg-background border-t">
-          {messages.length === 2 && (
-            <div className="flex flex-wrap gap-2 mb-4 justify-center">
-              {SUGGESTIONS.map(s => (
-                <button 
-                  key={s}
-                  onClick={() => setInput(s)}
-                  className="text-xs px-3 py-1.5 rounded-full border bg-card hover:bg-primary/10 hover:text-primary transition-colors"
+            </div>
+          ) : (
+            <div className="max-w-3xl mx-auto w-full pb-4">
+              {messages.map((msg, i) => (
+                <motion.div 
+                  key={msg.id}
+                  initial={{ opacity: 0, y: 10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  className={`flex gap-3 mb-6 w-full group ${msg.role === "user" ? "justify-end" : "justify-start"}`}
                 >
-                  {s}
-                </button>
+                  {msg.role === "ai" && (
+                    <div className="w-8 h-8 rounded-full flex items-center justify-center shrink-0 mt-auto bg-gradient-to-br from-primary to-primary/60 text-primary-foreground shadow-sm">
+                      <span className="font-bold text-sm">V</span>
+                    </div>
+                  )}
+                  
+                  <div className={`flex flex-col ${msg.role === "user" ? "items-end max-w-[75%]" : "items-start max-w-[80%]"}`}>
+                    <div className={`p-4 text-sm leading-relaxed whitespace-pre-wrap shadow-sm ${
+                      msg.role === "user" 
+                        ? "bg-primary text-primary-foreground rounded-2xl rounded-tr-sm" 
+                        : "bg-card border rounded-2xl rounded-tl-sm"
+                    }`}>
+                      {msg.content}
+                    </div>
+                    {msg.role === "ai" && (
+                      <div className="flex gap-2 mt-1 opacity-0 group-hover:opacity-100 transition-opacity pl-2">
+                        <Button variant="ghost" size="icon" className="h-6 w-6 rounded-md">
+                          <Copy className="w-3 h-3 text-muted-foreground" />
+                        </Button>
+                      </div>
+                    )}
+                  </div>
+                </motion.div>
               ))}
+              
+              {isTyping && (
+                <motion.div 
+                  initial={{ opacity: 0, y: 10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  className="flex gap-3 mb-6 justify-start"
+                >
+                  <div className="w-8 h-8 rounded-full flex items-center justify-center shrink-0 mt-auto bg-gradient-to-br from-primary to-primary/60 text-primary-foreground shadow-sm">
+                    <span className="font-bold text-sm">V</span>
+                  </div>
+                  <div className="bg-card border rounded-2xl rounded-tl-sm shadow-sm flex gap-1.5 items-center px-4 py-4 h-[44px]">
+                    <div className="w-1.5 h-1.5 rounded-full bg-muted-foreground dot-1"/>
+                    <div className="w-1.5 h-1.5 rounded-full bg-muted-foreground dot-2"/>
+                    <div className="w-1.5 h-1.5 rounded-full bg-muted-foreground dot-3"/>
+                  </div>
+                </motion.div>
+              )}
+              <div ref={messagesEndRef} />
             </div>
           )}
-          
-          <form onSubmit={handleSend} className="max-w-3xl mx-auto flex gap-2 relative">
-            <Input 
-              value={input}
-              onChange={(e) => setInput(e.target.value)}
-              placeholder="Ask VersaAI anything..." 
-              className="pr-12 py-6 rounded-xl bg-card border-muted-foreground/20 focus-visible:ring-primary/50 shadow-sm"
-            />
-            <Button 
-              type="submit" 
-              size="icon" 
-              className="absolute right-1.5 top-1.5 h-9 w-9 rounded-lg"
-              disabled={!input.trim()}
-            >
-              <Send className="w-4 h-4" />
-            </Button>
-          </form>
+        </div>
+
+        <div className="p-4 bg-background/80 backdrop-blur-md border-t pt-4">
+          <div className="max-w-3xl mx-auto w-full">
+            {messages.length > 0 && (
+              <div className="flex overflow-x-auto pb-3 gap-2 hide-scrollbar">
+                {SUGGESTIONS.map(s => (
+                  <button 
+                    key={s.title}
+                    onClick={() => handleSendPrompt(s.title)}
+                    className="text-xs px-3 py-1.5 rounded-full border bg-muted/50 hover:bg-primary/10 hover:text-primary transition-colors whitespace-nowrap shrink-0"
+                  >
+                    {s.title}
+                  </button>
+                ))}
+              </div>
+            )}
+            
+            <form onSubmit={handleSend} className="relative">
+              <div className="bg-card border-2 border-border focus-within:border-primary/50 rounded-2xl shadow-lg p-2 transition-colors flex items-end">
+                <Button 
+                  type="button"
+                  variant="ghost" 
+                  size="icon" 
+                  className="shrink-0 text-muted-foreground hover:text-foreground h-10 w-10 rounded-xl mb-0.5"
+                >
+                  <Paperclip className="w-5 h-5" />
+                </Button>
+                
+                <Textarea 
+                  ref={textareaRef}
+                  value={input}
+                  onChange={handleInput}
+                  onKeyDown={handleKeyDown}
+                  placeholder="Ask anything..." 
+                  className="min-h-[44px] max-h-[200px] border-0 focus-visible:ring-0 resize-none px-3 py-3 bg-transparent shadow-none"
+                  rows={1}
+                />
+                
+                <Button 
+                  type="submit" 
+                  size="icon" 
+                  className="shrink-0 h-10 w-10 rounded-xl mb-0.5 bg-primary text-primary-foreground hover:bg-primary/90"
+                  disabled={!input.trim() || isTyping}
+                >
+                  <Send className="w-4 h-4" />
+                </Button>
+              </div>
+            </form>
+            <div className="text-center mt-2">
+              <span className="text-[10px] text-muted-foreground">AI can make mistakes. Consider verifying important information.</span>
+            </div>
+          </div>
         </div>
       </div>
     </motion.div>

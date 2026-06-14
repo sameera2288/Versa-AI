@@ -1,5 +1,5 @@
 import { motion } from "framer-motion";
-import { Flame, MessageSquare, FileText, Image as ImageIcon, HelpCircle, BookOpen, Clock, BookMarked, Target, Trophy, Moon, Lock, Star, Search } from "lucide-react";
+import { Flame, MessageSquare, FileText, Image as ImageIcon, HelpCircle, BookOpen, Clock, BookMarked, Target, Trophy, Moon, Lock, Star, Bot, Zap, CalendarDays, Lightbulb, TrendingUp, BarChart2 } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
@@ -44,6 +44,12 @@ export default function Dashboard() {
     greeting = "Good Night";
     subtitle = "One last study push?";
   }
+
+  // Generate heatmap data
+  const heatmapDays = Array.from({ length: 84 }).map((_, day) => {
+    const intensity = (day * 7 + day * 3 + 1) % 5;
+    return intensity;
+  });
 
   return (
     <motion.div 
@@ -110,7 +116,7 @@ export default function Dashboard() {
         ))}
       </div>
 
-      {/* Study Insights */}
+      {/* Study Insights & Goal Progress */}
       <div className="grid md:grid-cols-2 gap-4">
         <Card>
           <CardHeader>
@@ -161,33 +167,161 @@ export default function Dashboard() {
         </Card>
       </div>
 
+      {/* Study Heatmap */}
+      <div className="space-y-4">
+        <div className="flex items-center gap-2">
+          <CalendarDays className="w-5 h-5 text-primary" />
+          <h2 className="text-xl font-semibold tracking-tight">Study Consistency</h2>
+        </div>
+        <Card>
+          <CardContent className="p-6 overflow-x-auto hide-scrollbar">
+            <div className="flex gap-2">
+              <div className="flex flex-col justify-between text-[10px] text-muted-foreground font-medium pt-5 pb-1 pr-2">
+                <span>Mon</span>
+                <span>Wed</span>
+                <span>Fri</span>
+              </div>
+              <div className="flex flex-col gap-1 min-w-[max-content]">
+                <div className="flex justify-between text-[10px] text-muted-foreground font-medium mb-1 px-1">
+                  <span>Nov</span>
+                  <span>Dec</span>
+                  <span>Jan</span>
+                  <span>Feb</span>
+                </div>
+                <div className="flex gap-1.5">
+                  {Array.from({ length: 12 }).map((_, weekIndex) => (
+                    <div key={weekIndex} className="flex flex-col gap-1.5">
+                      {Array.from({ length: 7 }).map((_, dayIndex) => {
+                        const dayOffset = weekIndex * 7 + dayIndex;
+                        const intensity = heatmapDays[dayOffset];
+                        let colorClass = "bg-muted opacity-40";
+                        if (intensity === 1) colorClass = "bg-primary/20";
+                        else if (intensity === 2) colorClass = "bg-primary/40";
+                        else if (intensity === 3) colorClass = "bg-primary/70";
+                        else if (intensity === 4) colorClass = "bg-primary";
+                        
+                        return (
+                          <div 
+                            key={dayIndex} 
+                            className={`w-3 h-3 rounded-sm ${colorClass} transition-colors hover:ring-2 hover:ring-primary/50`}
+                          />
+                        );
+                      })}
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+      </div>
+
+      {/* Learning Insights */}
+      <div className="space-y-4">
+        <div className="flex items-center gap-2">
+          <Lightbulb className="w-5 h-5 text-amber-500" />
+          <h2 className="text-xl font-semibold tracking-tight">Learning Insights</h2>
+        </div>
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div className="rounded-xl bg-gradient-to-br from-blue-500/10 to-blue-600/5 border p-4 flex flex-col gap-3">
+            <div className="flex items-center justify-between">
+              <div className="w-8 h-8 rounded-full bg-blue-500/20 flex items-center justify-center">
+                <TrendingUp className="w-4 h-4 text-blue-500" />
+              </div>
+              <span className="text-xs font-bold px-2 py-1 rounded-full bg-blue-500/10 text-blue-600 dark:text-blue-400">Evening</span>
+            </div>
+            <p className="font-medium text-sm">You study most effectively in the evening</p>
+          </div>
+          <div className="rounded-xl bg-gradient-to-br from-green-500/10 to-green-600/5 border p-4 flex flex-col gap-3">
+            <div className="flex items-center justify-between">
+              <div className="w-8 h-8 rounded-full bg-green-500/20 flex items-center justify-center">
+                <BarChart2 className="w-4 h-4 text-green-500" />
+              </div>
+              <span className="text-xs font-bold px-2 py-1 rounded-full bg-green-500/10 text-green-600 dark:text-green-400">+18%</span>
+            </div>
+            <p className="font-medium text-sm">Flashcard retention improved by 18%</p>
+          </div>
+          <div className="rounded-xl bg-gradient-to-br from-purple-500/10 to-purple-600/5 border p-4 flex flex-col gap-3">
+            <div className="flex items-center justify-between">
+              <div className="w-8 h-8 rounded-full bg-purple-500/20 flex items-center justify-center">
+                <Zap className="w-4 h-4 text-purple-500" />
+              </div>
+              <span className="text-xs font-bold px-2 py-1 rounded-full bg-purple-500/10 text-purple-600 dark:text-purple-400">+23%</span>
+            </div>
+            <p className="font-medium text-sm">Quiz scores up 23% this week</p>
+          </div>
+        </div>
+      </div>
+
       <div className="grid md:grid-cols-2 gap-8">
         <div className="space-y-4">
           <h2 className="text-xl font-semibold tracking-tight">Quick Actions</h2>
-          <div className="grid grid-cols-2 gap-4">
-            <Link href="/chat" className="block">
-              <Button variant="outline" className="w-full h-24 flex flex-col gap-2 items-center justify-center bg-card hover:bg-primary/5 hover:text-primary hover:border-primary/50 transition-all">
-                <MessageSquare className="w-6 h-6" />
-                <span>Ask AI Tutor</span>
-              </Button>
+          <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
+            <Link href="/chat" className="block group">
+              <div className="rounded-2xl border bg-card p-5 flex flex-col gap-3 cursor-pointer hover:-translate-y-1 hover:border-primary/50 hover:shadow-md transition-all h-full">
+                <div className="w-10 h-10 rounded-xl bg-blue-500/20 flex items-center justify-center">
+                  <Bot className="w-5 h-5 text-blue-500" />
+                </div>
+                <div>
+                  <h3 className="font-bold text-sm">Ask AI</h3>
+                  <p className="text-xs text-muted-foreground mt-0.5 leading-tight">Chat with your AI tutor</p>
+                </div>
+              </div>
             </Link>
-            <Link href="/quiz" className="block">
-              <Button variant="outline" className="w-full h-24 flex flex-col gap-2 items-center justify-center bg-card hover:bg-primary/5 hover:text-primary hover:border-primary/50 transition-all">
-                <HelpCircle className="w-6 h-6" />
-                <span>Generate Quiz</span>
-              </Button>
+            <Link href="/pdf" className="block group">
+              <div className="rounded-2xl border bg-card p-5 flex flex-col gap-3 cursor-pointer hover:-translate-y-1 hover:border-primary/50 hover:shadow-md transition-all h-full">
+                <div className="w-10 h-10 rounded-xl bg-purple-500/20 flex items-center justify-center">
+                  <FileText className="w-5 h-5 text-purple-500" />
+                </div>
+                <div>
+                  <h3 className="font-bold text-sm">Analyze PDF</h3>
+                  <p className="text-xs text-muted-foreground mt-0.5 leading-tight">Upload & get summaries</p>
+                </div>
+              </div>
             </Link>
-            <Link href="/pdf" className="block">
-              <Button variant="outline" className="w-full h-24 flex flex-col gap-2 items-center justify-center bg-card hover:bg-primary/5 hover:text-primary hover:border-primary/50 transition-all">
-                <FileText className="w-6 h-6" />
-                <span>Upload PDF</span>
-              </Button>
+            <Link href="/image" className="block group">
+              <div className="rounded-2xl border bg-card p-5 flex flex-col gap-3 cursor-pointer hover:-translate-y-1 hover:border-primary/50 hover:shadow-md transition-all h-full">
+                <div className="w-10 h-10 rounded-xl bg-pink-500/20 flex items-center justify-center">
+                  <ImageIcon className="w-5 h-5 text-pink-500" />
+                </div>
+                <div>
+                  <h3 className="font-bold text-sm">Analyze Image</h3>
+                  <p className="text-xs text-muted-foreground mt-0.5 leading-tight">Notes, diagrams & more</p>
+                </div>
+              </div>
             </Link>
-            <Link href="/flashcards" className="block">
-              <Button variant="outline" className="w-full h-24 flex flex-col gap-2 items-center justify-center bg-card hover:bg-primary/5 hover:text-primary hover:border-primary/50 transition-all">
-                <BookOpen className="w-6 h-6" />
-                <span>Review Cards</span>
-              </Button>
+            <Link href="/flashcards" className="block group">
+              <div className="rounded-2xl border bg-card p-5 flex flex-col gap-3 cursor-pointer hover:-translate-y-1 hover:border-primary/50 hover:shadow-md transition-all h-full">
+                <div className="w-10 h-10 rounded-xl bg-green-500/20 flex items-center justify-center">
+                  <BookOpen className="w-5 h-5 text-green-500" />
+                </div>
+                <div>
+                  <h3 className="font-bold text-sm">Flashcards</h3>
+                  <p className="text-xs text-muted-foreground mt-0.5 leading-tight">Review your deck</p>
+                </div>
+              </div>
+            </Link>
+            <Link href="/quiz" className="block group">
+              <div className="rounded-2xl border bg-card p-5 flex flex-col gap-3 cursor-pointer hover:-translate-y-1 hover:border-primary/50 hover:shadow-md transition-all h-full">
+                <div className="w-10 h-10 rounded-xl bg-amber-500/20 flex items-center justify-center">
+                  <HelpCircle className="w-5 h-5 text-amber-500" />
+                </div>
+                <div>
+                  <h3 className="font-bold text-sm">Generate Quiz</h3>
+                  <p className="text-xs text-muted-foreground mt-0.5 leading-tight">Test your knowledge</p>
+                </div>
+              </div>
+            </Link>
+            <Link href="/flashcards" className="block group">
+              <div className="rounded-2xl border bg-card p-5 flex flex-col gap-3 cursor-pointer hover:-translate-y-1 hover:border-primary/50 hover:shadow-md transition-all h-full">
+                <div className="w-10 h-10 rounded-xl bg-orange-500/20 flex items-center justify-center">
+                  <Zap className="w-5 h-5 text-orange-500" />
+                </div>
+                <div>
+                  <h3 className="font-bold text-sm">Revision Mode</h3>
+                  <p className="text-xs text-muted-foreground mt-0.5 leading-tight">Quick-fire review</p>
+                </div>
+              </div>
             </Link>
           </div>
         </div>

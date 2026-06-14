@@ -4,6 +4,7 @@ import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { ThemeProvider } from "@/lib/theme-provider";
 import Layout from "@/components/layout";
+import { Onboarding } from "@/components/onboarding";
 
 import Dashboard from "@/pages/dashboard";
 import Chat from "@/pages/chat";
@@ -38,6 +39,7 @@ function App() {
     <ThemeProvider defaultTheme="dark" storageKey="versa-ai-theme">
       <QueryClientProvider client={queryClient}>
         <TooltipProvider>
+          <Onboarding />
           <WouterRouter base={import.meta.env.BASE_URL.replace(/\/$/, "")}>
             <Layout>
               <Router />
