@@ -38,7 +38,13 @@ export function ThemeProvider({
       "dark",
       "theme-professional",
       "theme-pastel",
-      "theme-space"
+      "theme-space",
+      "theme-cyberpunk",
+      "theme-dreamy",
+      "theme-nature",
+      "theme-glass",
+      "theme-cute",
+      "theme-fun"
     );
 
     if (theme === "system") {

@@ -1,7 +1,8 @@
 import { motion } from "framer-motion";
-import { Flame, MessageSquare, FileText, Image as ImageIcon, HelpCircle, BookOpen, Clock } from "lucide-react";
+import { Flame, MessageSquare, FileText, Image as ImageIcon, HelpCircle, BookOpen, Clock, BookMarked, Target, Trophy, Moon, Lock, Star, Search } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
+import { Progress } from "@/components/ui/progress";
 import { Link } from "wouter";
 
 const stats = [
@@ -20,26 +21,70 @@ const activities = [
   { id: 5, title: "Analyzed Image: Whiteboard Notes", time: "2 days ago", icon: ImageIcon },
 ];
 
+const achievements = [
+  { id: 1, title: "First Quiz", subtitle: "Completed your first quiz", icon: Trophy, color: "text-amber-500", unlocked: true },
+  { id: 2, title: "7 Day Streak", subtitle: "Studied 7 days in a row", icon: Flame, color: "text-orange-500", unlocked: true },
+  { id: 3, title: "Night Owl", subtitle: "Studied after midnight", icon: Moon, color: "text-indigo-500", unlocked: true },
+  { id: 4, title: "Flashcard Master", subtitle: "Created 100+ flashcards", icon: BookOpen, color: "text-green-500", unlocked: true },
+  { id: 5, title: "Quiz Champion", subtitle: "Scored 100% on a quiz", icon: Target, color: "text-red-500", unlocked: false },
+  { id: 6, title: "Top Studier", subtitle: "Ranked in top 10%", icon: Star, color: "text-purple-500", unlocked: false },
+];
+
 export default function Dashboard() {
+  const hour = new Date().getHours();
+  let greeting = "Good Evening";
+  let subtitle = "Let's make today's study session count.";
+  if (hour >= 5 && hour < 12) {
+    greeting = "Good Morning";
+    subtitle = "Ready to conquer today's goals?";
+  } else if (hour >= 12 && hour < 17) {
+    greeting = "Good Afternoon";
+    subtitle = "Keep the momentum going.";
+  } else if (hour >= 21 || hour < 5) {
+    greeting = "Good Night";
+    subtitle = "One last study push?";
+  }
+
   return (
     <motion.div 
       initial={{ opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, y: -10 }}
-      className="max-w-6xl mx-auto space-y-8"
+      className="max-w-6xl mx-auto space-y-8 pb-10"
     >
-      <div className="flex flex-col md:flex-row justify-between items-start md:items-end gap-4">
+      <div className="space-y-6">
         <div>
-          <h1 className="text-3xl font-bold tracking-tight">Welcome back, Alex</h1>
-          <p className="text-muted-foreground mt-1">Ready to crush your study goals today?</p>
+          <h1 className="text-3xl font-bold tracking-tight">{greeting}, Alex</h1>
+          <p className="text-muted-foreground mt-1">{subtitle}</p>
         </div>
-        <div className="flex items-center gap-3 bg-card px-4 py-2 rounded-xl border shadow-sm">
-          <div className="w-10 h-10 rounded-full bg-orange-500/20 flex items-center justify-center">
-            <Flame className="w-5 h-5 text-orange-500" />
+        
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div className="flex items-center gap-3 bg-card px-4 py-3 rounded-xl border shadow-sm">
+            <div className="w-10 h-10 rounded-full bg-orange-500/20 flex items-center justify-center">
+              <Flame className="w-5 h-5 text-orange-500" />
+            </div>
+            <div>
+              <div className="text-sm font-bold">12 Day Streak</div>
+              <div className="text-xs text-muted-foreground">Keep it up</div>
+            </div>
           </div>
-          <div>
-            <div className="text-sm font-bold">12 Day Streak!</div>
-            <div className="text-xs text-muted-foreground">Keep it up</div>
+          <div className="flex items-center gap-3 bg-card px-4 py-3 rounded-xl border shadow-sm">
+            <div className="w-10 h-10 rounded-full bg-blue-500/20 flex items-center justify-center">
+              <BookMarked className="w-5 h-5 text-blue-500" />
+            </div>
+            <div>
+              <div className="text-sm font-bold">3 Topics Studied Today</div>
+              <div className="text-xs text-muted-foreground">Great progress</div>
+            </div>
+          </div>
+          <div className="flex items-center gap-3 bg-card px-4 py-3 rounded-xl border shadow-sm">
+            <div className="w-10 h-10 rounded-full bg-green-500/20 flex items-center justify-center">
+              <Target className="w-5 h-5 text-green-500" />
+            </div>
+            <div className="flex-1">
+              <div className="text-sm font-bold">72% Weekly Goal</div>
+              <Progress value={72} className="h-1.5 mt-1" />
+            </div>
           </div>
         </div>
       </div>
@@ -52,7 +97,7 @@ export default function Dashboard() {
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: i * 0.1 }}
           >
-            <Card className="hover-elevate transition-all duration-300">
+            <Card className="hover-elevate transition-all duration-300 h-full">
               <CardHeader className="flex flex-row items-center justify-between pb-2 pt-4 px-4 space-y-0">
                 <CardTitle className="text-xs font-medium text-muted-foreground">{stat.label}</CardTitle>
                 <stat.icon className={`w-4 h-4 ${stat.color}`} />
@@ -63,6 +108,57 @@ export default function Dashboard() {
             </Card>
           </motion.div>
         ))}
+      </div>
+
+      {/* Study Insights */}
+      <div className="grid md:grid-cols-2 gap-4">
+        <Card>
+          <CardHeader>
+            <CardTitle className="text-lg">Weekly Activity</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="flex items-end justify-between h-24 gap-1">
+              {[40, 75, 55, 90, 65, 30, 80].map((h, i) => (
+                <div key={i} className="flex-1 flex flex-col items-center gap-2">
+                  <div className={`w-full rounded-t-sm transition-all ${i === 6 ? 'bg-primary' : 'bg-primary/70'}`} style={{ height: `${h}%` }} />
+                  <div className="text-[10px] text-muted-foreground flex flex-col items-center">
+                    {['M','T','W','T','F','S','S'][i]}
+                    {i === 6 && <div className="w-1 h-1 bg-primary rounded-full mt-1" />}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </CardContent>
+        </Card>
+        
+        <Card>
+          <CardHeader>
+            <CardTitle className="text-lg">Goal Progress</CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <div>
+              <div className="flex justify-between text-sm mb-1">
+                <span className="font-medium">Daily Chat Goal</span>
+                <span className="text-muted-foreground">47/50</span>
+              </div>
+              <Progress value={94} className="h-2" />
+            </div>
+            <div>
+              <div className="flex justify-between text-sm mb-1">
+                <span className="font-medium">Weekly Quizzes</span>
+                <span className="text-muted-foreground">5/7</span>
+              </div>
+              <Progress value={71} className="h-2" />
+            </div>
+            <div>
+              <div className="flex justify-between text-sm mb-1">
+                <span className="font-medium">Flashcard Reviews</span>
+                <span className="text-muted-foreground">23/30</span>
+              </div>
+              <Progress value={77} className="h-2" />
+            </div>
+          </CardContent>
+        </Card>
       </div>
 
       <div className="grid md:grid-cols-2 gap-8">
@@ -122,6 +218,39 @@ export default function Dashboard() {
               ))}
             </CardContent>
           </Card>
+        </div>
+      </div>
+
+      <div className="space-y-6 pt-4">
+        <h2 className="text-xl font-semibold tracking-tight">Achievements & XP</h2>
+        <div className="bg-card border rounded-xl p-4">
+          <div className="flex justify-between text-sm font-medium mb-2">
+            <span>Level 7 — Study Scholar</span>
+            <span className="text-muted-foreground">840 / 1000 XP</span>
+          </div>
+          <Progress value={84} className="h-3" />
+        </div>
+        
+        <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
+          {achievements.map((ach, i) => (
+            <motion.div
+              key={ach.id}
+              initial={{ opacity: 0, scale: 0.95 }}
+              animate={{ opacity: 1, scale: 1 }}
+              transition={{ delay: i * 0.05 }}
+              className={`rounded-xl border bg-card p-4 flex items-center gap-3 transition-all ${
+                ach.unlocked ? "border-l-4 border-l-primary" : "opacity-60"
+              }`}
+            >
+              <div className={`w-10 h-10 rounded-full bg-muted flex items-center justify-center shrink-0`}>
+                {ach.unlocked ? <ach.icon className={`w-5 h-5 ${ach.color}`} /> : <Lock className="w-5 h-5 text-muted-foreground" />}
+              </div>
+              <div className="overflow-hidden">
+                <div className="text-sm font-bold truncate">{ach.title}</div>
+                <div className="text-xs text-muted-foreground truncate">{ach.subtitle}</div>
+              </div>
+            </motion.div>
+          ))}
         </div>
       </div>
     </motion.div>
