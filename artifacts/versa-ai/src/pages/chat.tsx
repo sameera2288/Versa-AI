@@ -3,16 +3,9 @@ import { motion } from "framer-motion";
 import { Send, Copy, BookOpen, Cpu, FileText, Target, Sparkles, Plus, Paperclip } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
+import { usePersona } from "@/lib/use-persona";
 
 const INITIAL_MESSAGES: Array<{id: number, role: "user" | "ai", content: string}> = [];
-
-const SUGGESTIONS = [
-  { icon: BookOpen, title: "Explain a difficult topic", subtitle: "Break down complex concepts" },
-  { icon: Cpu, title: "Create flashcards from notes", subtitle: "Turn your notes into study cards" },
-  { icon: FileText, title: "Summarize my chapter", subtitle: "Get the key points instantly" },
-  { icon: Target, title: "Generate a quiz", subtitle: "Test your knowledge" },
-  { icon: Sparkles, title: "Help me understand this", subtitle: "Guided explanations step by step" }
-];
 
 const MOCK_RESPONSES = [
   "Great question! Let me break that down for you. Recursion is a programming technique where a function calls itself to solve smaller versions of the same problem. Think of it like Russian nesting dolls — each doll contains a smaller version of itself until you reach the smallest one.",
@@ -21,12 +14,21 @@ const MOCK_RESPONSES = [
 ];
 
 export default function Chat() {
+  const persona = usePersona();
   const [messages, setMessages] = useState<Array<{id: number, role: "user"|"ai", content: string}>>(INITIAL_MESSAGES);
   const [input, setInput] = useState("");
   const [isTyping, setIsTyping] = useState(false);
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const mockResponseIndex = useRef(0);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
+
+  const SUGGESTIONS = [
+    { icon: BookOpen, title: persona.suggestedPrompts[0].title, subtitle: persona.suggestedPrompts[0].subtitle },
+    { icon: Cpu, title: persona.suggestedPrompts[1].title, subtitle: persona.suggestedPrompts[1].subtitle },
+    { icon: FileText, title: persona.suggestedPrompts[2].title, subtitle: persona.suggestedPrompts[2].subtitle },
+    { icon: Target, title: persona.suggestedPrompts[3].title, subtitle: persona.suggestedPrompts[3].subtitle },
+    { icon: Sparkles, title: persona.suggestedPrompts[4].title, subtitle: persona.suggestedPrompts[4].subtitle }
+  ];
 
   const scrollToBottom = () => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
@@ -98,7 +100,7 @@ export default function Chat() {
       {messages.length > 0 && (
         <div className="hidden lg:flex w-64 border-r flex-col bg-muted/10 rounded-l-xl">
           <div className="p-4 flex items-center justify-between border-b">
-            <span className="font-semibold text-sm">Chats</span>
+            <span className="font-semibold text-sm">{persona.nav.chat}</span>
             <Button variant="outline" size="sm" onClick={() => setMessages([])} className="h-8 text-xs gap-1">
               <Plus className="w-3 h-3" /> New
             </Button>
@@ -122,8 +124,8 @@ export default function Chat() {
           {messages.length === 0 ? (
             <div className="flex flex-col items-center justify-center h-full max-w-4xl mx-auto px-4">
               <LogoMark />
-              <h1 className="text-3xl font-bold text-center mb-2">What would you like to learn today?</h1>
-              <p className="text-muted-foreground text-center mb-10">Upload notes, ask questions, generate quizzes, and study smarter.</p>
+              <h1 className="text-3xl font-bold text-center mb-2">{persona.chatEmptyHeadline}</h1>
+              <p className="text-muted-foreground text-center mb-10">{persona.chatEmptySubtext}</p>
               
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 w-full">
                 {SUGGESTIONS.map((s, i) => (
@@ -151,12 +153,15 @@ export default function Chat() {
                   className={`flex gap-3 mb-6 w-full group ${msg.role === "user" ? "justify-end" : "justify-start"}`}
                 >
                   {msg.role === "ai" && (
-                    <div className="w-8 h-8 rounded-full flex items-center justify-center shrink-0 mt-auto bg-gradient-to-br from-primary to-primary/60 text-primary-foreground shadow-sm">
+                    <div className="w-8 h-8 rounded-full flex items-center justify-center shrink-0 mt-auto bg-gradient-to-br from-primary to-primary/60 text-primary-foreground shadow-sm" title={persona.aiName} aria-label={persona.aiName}>
                       <span className="font-bold text-sm">V</span>
                     </div>
                   )}
                   
                   <div className={`flex flex-col ${msg.role === "user" ? "items-end max-w-[75%]" : "items-start max-w-[80%]"}`}>
+                    {msg.role === "ai" && (
+                      <span className="text-[10px] text-muted-foreground font-medium mb-1 ml-2">{persona.aiName}</span>
+                    )}
                     <div className={`p-4 text-sm leading-relaxed whitespace-pre-wrap shadow-sm ${
                       msg.role === "user" 
                         ? "bg-primary text-primary-foreground rounded-2xl rounded-tr-sm" 
@@ -181,13 +186,16 @@ export default function Chat() {
                   animate={{ opacity: 1, y: 0 }}
                   className="flex gap-3 mb-6 justify-start"
                 >
-                  <div className="w-8 h-8 rounded-full flex items-center justify-center shrink-0 mt-auto bg-gradient-to-br from-primary to-primary/60 text-primary-foreground shadow-sm">
+                  <div className="w-8 h-8 rounded-full flex items-center justify-center shrink-0 mt-auto bg-gradient-to-br from-primary to-primary/60 text-primary-foreground shadow-sm" title={persona.aiName} aria-label={persona.aiName}>
                     <span className="font-bold text-sm">V</span>
                   </div>
-                  <div className="bg-card border rounded-2xl rounded-tl-sm shadow-sm flex gap-1.5 items-center px-4 py-4 h-[44px]">
-                    <div className="w-1.5 h-1.5 rounded-full bg-muted-foreground dot-1"/>
-                    <div className="w-1.5 h-1.5 rounded-full bg-muted-foreground dot-2"/>
-                    <div className="w-1.5 h-1.5 rounded-full bg-muted-foreground dot-3"/>
+                  <div className={`flex flex-col items-start max-w-[80%]`}>
+                    <span className="text-[10px] text-muted-foreground font-medium mb-1 ml-2">{persona.aiName}</span>
+                    <div className="bg-card border rounded-2xl rounded-tl-sm shadow-sm flex gap-1.5 items-center px-4 py-4 h-[44px]">
+                      <div className="w-1.5 h-1.5 rounded-full bg-muted-foreground dot-1"/>
+                      <div className="w-1.5 h-1.5 rounded-full bg-muted-foreground dot-2"/>
+                      <div className="w-1.5 h-1.5 rounded-full bg-muted-foreground dot-3"/>
+                    </div>
                   </div>
                 </motion.div>
               )}
@@ -228,7 +236,7 @@ export default function Chat() {
                   value={input}
                   onChange={handleInput}
                   onKeyDown={handleKeyDown}
-                  placeholder="Ask anything..." 
+                  placeholder={persona.chatPlaceholder}
                   className="min-h-[44px] max-h-[200px] border-0 focus-visible:ring-0 resize-none px-3 py-3 bg-transparent shadow-none"
                   rows={1}
                 />

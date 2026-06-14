@@ -1,15 +1,22 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Sparkles, Send } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { ScrollArea } from "@/components/ui/scroll-area";
+import { usePersona } from "@/lib/use-persona";
 
 export function FloatingAIButton() {
-  const [messages, setMessages] = useState([
-    { role: "user", content: "What's the best way to study for exams?" },
-    { role: "ai", content: "Great question! Here are 3 proven strategies: 1) Spaced repetition — review material at increasing intervals. 2) Active recall — test yourself instead of re-reading. 3) The Feynman technique — explain concepts in simple terms." }
-  ]);
+  const persona = usePersona();
+  const [messages, setMessages] = useState<{role: string, content: string}[]>([]);
+  
+  useEffect(() => {
+    setMessages([
+      { role: "user", content: "What's the best way to study for exams?" },
+      { role: "ai", content: `${persona.aiName}: Great question! Here are 3 proven strategies: 1) Spaced repetition — review at increasing intervals. 2) Active recall — test yourself. 3) The Feynman technique — explain in simple terms.` }
+    ]);
+  }, [persona.aiName]);
+
   const [input, setInput] = useState("");
   const [isOpen, setIsOpen] = useState(false);
 
@@ -35,13 +42,13 @@ export function FloatingAIButton() {
           style={{ background: 'linear-gradient(to right, hsl(var(--primary)), hsl(var(--primary) / 0.8))' }}
         >
           <Sparkles className="w-5 h-5" />
-          <span className="hidden md:inline font-medium">Ask VersaAI</span>
+          <span className="hidden md:inline font-medium">{persona.floatingButtonText}</span>
         </button>
       </DialogTrigger>
       <DialogContent className="sm:max-w-[425px]">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
-            <Sparkles className="w-5 h-5 text-primary" /> Ask VersaAI
+            <Sparkles className="w-5 h-5 text-primary" /> {persona.aiName}
           </DialogTitle>
         </DialogHeader>
         <div className="flex flex-col gap-4 mt-4">
@@ -59,7 +66,7 @@ export function FloatingAIButton() {
               value={input} 
               onChange={e => setInput(e.target.value)} 
               onKeyDown={e => e.key === 'Enter' && handleSend()}
-              placeholder="Ask a study question..."
+              placeholder={persona.chatPlaceholder}
             />
             <Button size="icon" onClick={handleSend}><Send className="w-4 h-4" /></Button>
           </div>

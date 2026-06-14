@@ -3,8 +3,11 @@ import { Flame, Mail, Award, Palette, Settings } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Link } from "wouter";
+import { usePersona } from "@/lib/use-persona";
 
 export default function Profile() {
+  const persona = usePersona();
+
   return (
     <motion.div 
       initial={{ opacity: 0, y: 10 }}
@@ -30,10 +33,10 @@ export default function Profile() {
           </div>
           <div className="mt-6 flex items-center justify-center md:justify-start gap-4">
             <div className="flex items-center gap-2 bg-orange-500/10 text-orange-600 dark:text-orange-400 px-4 py-2 rounded-full font-bold">
-              <Flame className="w-5 h-5" /> 12 Day Streak
+              <Flame className="w-5 h-5" /> 12 {persona.streakLabel}
             </div>
             <div className="flex items-center gap-2 bg-primary/10 text-primary px-4 py-2 rounded-full font-bold">
-              <Award className="w-5 h-5" /> Top 5% Learner
+              <Award className="w-5 h-5" /> {persona.levelTitles[7]}
             </div>
           </div>
         </div>

@@ -4,6 +4,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { Link } from "wouter";
+import { usePersona } from "@/lib/use-persona";
 
 const stats = [
   { label: "Messages Used", value: "47", icon: MessageSquare, color: "text-blue-500" },
@@ -21,29 +22,26 @@ const activities = [
   { id: 5, title: "Analyzed Image: Whiteboard Notes", time: "2 days ago", icon: ImageIcon },
 ];
 
-const achievements = [
-  { id: 1, title: "First Quiz", subtitle: "Completed your first quiz", icon: Trophy, color: "text-amber-500", unlocked: true },
-  { id: 2, title: "7 Day Streak", subtitle: "Studied 7 days in a row", icon: Flame, color: "text-orange-500", unlocked: true },
-  { id: 3, title: "Night Owl", subtitle: "Studied after midnight", icon: Moon, color: "text-indigo-500", unlocked: true },
-  { id: 4, title: "Flashcard Master", subtitle: "Created 100+ flashcards", icon: BookOpen, color: "text-green-500", unlocked: true },
-  { id: 5, title: "Quiz Champion", subtitle: "Scored 100% on a quiz", icon: Target, color: "text-red-500", unlocked: false },
-  { id: 6, title: "Top Studier", subtitle: "Ranked in top 10%", icon: Star, color: "text-purple-500", unlocked: false },
-];
-
 export default function Dashboard() {
+  const persona = usePersona();
   const hour = new Date().getHours();
-  let greeting = "Good Evening";
-  let subtitle = "Let's make today's study session count.";
-  if (hour >= 5 && hour < 12) {
-    greeting = "Good Morning";
-    subtitle = "Ready to conquer today's goals?";
-  } else if (hour >= 12 && hour < 17) {
-    greeting = "Good Afternoon";
-    subtitle = "Keep the momentum going.";
-  } else if (hour >= 21 || hour < 5) {
-    greeting = "Good Night";
-    subtitle = "One last study push?";
-  }
+  const greeting = persona.greeting("Alex", hour);
+  const subtitle = persona.greetingSubtitle(hour);
+
+  const achievements = [
+    { id: 1, icon: Trophy, color: "text-amber-500", unlocked: true, ...persona.achievements[0] },
+    { id: 2, icon: Flame, color: "text-orange-500", unlocked: true, ...persona.achievements[1] },
+    { id: 3, icon: Moon, color: "text-indigo-500", unlocked: true, ...persona.achievements[2] },
+    { id: 4, icon: BookOpen, color: "text-green-500", unlocked: true, ...persona.achievements[3] },
+    { id: 5, icon: Target, color: "text-red-500", unlocked: false, ...persona.achievements[4] },
+    { id: 6, icon: Star, color: "text-purple-500", unlocked: false, ...persona.achievements[5] },
+  ];
+
+  const insightData = [
+    { gradient: "from-blue-500/10 to-blue-600/5", icon: TrendingUp, iconColor: "text-blue-500", bgColor: "bg-blue-500/20", ...persona.insights[0] },
+    { gradient: "from-green-500/10 to-green-600/5", icon: BarChart2, iconColor: "text-green-500", bgColor: "bg-green-500/20", ...persona.insights[1] },
+    { gradient: "from-purple-500/10 to-purple-600/5", icon: Zap, iconColor: "text-purple-500", bgColor: "bg-purple-500/20", ...persona.insights[2] },
+  ];
 
   // Generate heatmap data
   const heatmapDays = Array.from({ length: 84 }).map((_, day) => {
@@ -60,7 +58,7 @@ export default function Dashboard() {
     >
       <div className="space-y-6">
         <div>
-          <h1 className="text-3xl font-bold tracking-tight">{greeting}, Alex</h1>
+          <h1 className="text-3xl font-bold tracking-tight">{greeting}</h1>
           <p className="text-muted-foreground mt-1">{subtitle}</p>
         </div>
         
@@ -70,7 +68,7 @@ export default function Dashboard() {
               <Flame className="w-5 h-5 text-orange-500" />
             </div>
             <div>
-              <div className="text-sm font-bold">12 Day Streak</div>
+              <div className="text-sm font-bold">12 {persona.streakLabel}</div>
               <div className="text-xs text-muted-foreground">Keep it up</div>
             </div>
           </div>
@@ -79,7 +77,7 @@ export default function Dashboard() {
               <BookMarked className="w-5 h-5 text-blue-500" />
             </div>
             <div>
-              <div className="text-sm font-bold">3 Topics Studied Today</div>
+              <div className="text-sm font-bold">3 {persona.topicMetricLabel}</div>
               <div className="text-xs text-muted-foreground">Great progress</div>
             </div>
           </div>
@@ -88,7 +86,7 @@ export default function Dashboard() {
               <Target className="w-5 h-5 text-green-500" />
             </div>
             <div className="flex-1">
-              <div className="text-sm font-bold">72% Weekly Goal</div>
+              <div className="text-sm font-bold">72% {persona.weeklyGoalLabel}</div>
               <Progress value={72} className="h-1.5 mt-1" />
             </div>
           </div>
@@ -223,33 +221,17 @@ export default function Dashboard() {
           <h2 className="text-xl font-semibold tracking-tight">Learning Insights</h2>
         </div>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          <div className="rounded-xl bg-gradient-to-br from-blue-500/10 to-blue-600/5 border p-4 flex flex-col gap-3">
-            <div className="flex items-center justify-between">
-              <div className="w-8 h-8 rounded-full bg-blue-500/20 flex items-center justify-center">
-                <TrendingUp className="w-4 h-4 text-blue-500" />
+          {insightData.map((insight, index) => (
+            <div key={index} className={`rounded-xl bg-gradient-to-br ${insight.gradient} border p-4 flex flex-col gap-3`}>
+              <div className="flex items-center justify-between">
+                <div className={`w-8 h-8 rounded-full ${insight.bgColor} flex items-center justify-center`}>
+                  <insight.icon className={`w-4 h-4 ${insight.iconColor}`} />
+                </div>
+                <span className={`text-xs font-bold px-2 py-1 rounded-full ${insight.bgColor} ${insight.iconColor}`}>{insight.stat}</span>
               </div>
-              <span className="text-xs font-bold px-2 py-1 rounded-full bg-blue-500/10 text-blue-600 dark:text-blue-400">Evening</span>
+              <p className="font-medium text-sm">{insight.text}</p>
             </div>
-            <p className="font-medium text-sm">You study most effectively in the evening</p>
-          </div>
-          <div className="rounded-xl bg-gradient-to-br from-green-500/10 to-green-600/5 border p-4 flex flex-col gap-3">
-            <div className="flex items-center justify-between">
-              <div className="w-8 h-8 rounded-full bg-green-500/20 flex items-center justify-center">
-                <BarChart2 className="w-4 h-4 text-green-500" />
-              </div>
-              <span className="text-xs font-bold px-2 py-1 rounded-full bg-green-500/10 text-green-600 dark:text-green-400">+18%</span>
-            </div>
-            <p className="font-medium text-sm">Flashcard retention improved by 18%</p>
-          </div>
-          <div className="rounded-xl bg-gradient-to-br from-purple-500/10 to-purple-600/5 border p-4 flex flex-col gap-3">
-            <div className="flex items-center justify-between">
-              <div className="w-8 h-8 rounded-full bg-purple-500/20 flex items-center justify-center">
-                <Zap className="w-4 h-4 text-purple-500" />
-              </div>
-              <span className="text-xs font-bold px-2 py-1 rounded-full bg-purple-500/10 text-purple-600 dark:text-purple-400">+23%</span>
-            </div>
-            <p className="font-medium text-sm">Quiz scores up 23% this week</p>
-          </div>
+          ))}
         </div>
       </div>
 
@@ -257,72 +239,26 @@ export default function Dashboard() {
         <div className="space-y-4">
           <h2 className="text-xl font-semibold tracking-tight">Quick Actions</h2>
           <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
-            <Link href="/chat" className="block group">
-              <div className="rounded-2xl border bg-card p-5 flex flex-col gap-3 cursor-pointer hover:-translate-y-1 hover:border-primary/50 hover:shadow-md transition-all h-full">
-                <div className="w-10 h-10 rounded-xl bg-blue-500/20 flex items-center justify-center">
-                  <Bot className="w-5 h-5 text-blue-500" />
-                </div>
-                <div>
-                  <h3 className="font-bold text-sm">Ask AI</h3>
-                  <p className="text-xs text-muted-foreground mt-0.5 leading-tight">Chat with your AI tutor</p>
-                </div>
-              </div>
-            </Link>
-            <Link href="/pdf" className="block group">
-              <div className="rounded-2xl border bg-card p-5 flex flex-col gap-3 cursor-pointer hover:-translate-y-1 hover:border-primary/50 hover:shadow-md transition-all h-full">
-                <div className="w-10 h-10 rounded-xl bg-purple-500/20 flex items-center justify-center">
-                  <FileText className="w-5 h-5 text-purple-500" />
-                </div>
-                <div>
-                  <h3 className="font-bold text-sm">Analyze PDF</h3>
-                  <p className="text-xs text-muted-foreground mt-0.5 leading-tight">Upload & get summaries</p>
-                </div>
-              </div>
-            </Link>
-            <Link href="/image" className="block group">
-              <div className="rounded-2xl border bg-card p-5 flex flex-col gap-3 cursor-pointer hover:-translate-y-1 hover:border-primary/50 hover:shadow-md transition-all h-full">
-                <div className="w-10 h-10 rounded-xl bg-pink-500/20 flex items-center justify-center">
-                  <ImageIcon className="w-5 h-5 text-pink-500" />
-                </div>
-                <div>
-                  <h3 className="font-bold text-sm">Analyze Image</h3>
-                  <p className="text-xs text-muted-foreground mt-0.5 leading-tight">Notes, diagrams & more</p>
-                </div>
-              </div>
-            </Link>
-            <Link href="/flashcards" className="block group">
-              <div className="rounded-2xl border bg-card p-5 flex flex-col gap-3 cursor-pointer hover:-translate-y-1 hover:border-primary/50 hover:shadow-md transition-all h-full">
-                <div className="w-10 h-10 rounded-xl bg-green-500/20 flex items-center justify-center">
-                  <BookOpen className="w-5 h-5 text-green-500" />
-                </div>
-                <div>
-                  <h3 className="font-bold text-sm">Flashcards</h3>
-                  <p className="text-xs text-muted-foreground mt-0.5 leading-tight">Review your deck</p>
-                </div>
-              </div>
-            </Link>
-            <Link href="/quiz" className="block group">
-              <div className="rounded-2xl border bg-card p-5 flex flex-col gap-3 cursor-pointer hover:-translate-y-1 hover:border-primary/50 hover:shadow-md transition-all h-full">
-                <div className="w-10 h-10 rounded-xl bg-amber-500/20 flex items-center justify-center">
-                  <HelpCircle className="w-5 h-5 text-amber-500" />
-                </div>
-                <div>
-                  <h3 className="font-bold text-sm">Generate Quiz</h3>
-                  <p className="text-xs text-muted-foreground mt-0.5 leading-tight">Test your knowledge</p>
-                </div>
-              </div>
-            </Link>
-            <Link href="/flashcards" className="block group">
-              <div className="rounded-2xl border bg-card p-5 flex flex-col gap-3 cursor-pointer hover:-translate-y-1 hover:border-primary/50 hover:shadow-md transition-all h-full">
-                <div className="w-10 h-10 rounded-xl bg-orange-500/20 flex items-center justify-center">
-                  <Zap className="w-5 h-5 text-orange-500" />
-                </div>
-                <div>
-                  <h3 className="font-bold text-sm">Revision Mode</h3>
-                  <p className="text-xs text-muted-foreground mt-0.5 leading-tight">Quick-fire review</p>
-                </div>
-              </div>
-            </Link>
+            {persona.quickActions.map((action, i) => {
+              const icons = [Bot, FileText, ImageIcon, BookOpen, HelpCircle, Zap];
+              const colors = ["blue", "purple", "pink", "green", "amber", "orange"];
+              const Icon = icons[i % icons.length];
+              const color = colors[i % colors.length];
+              
+              return (
+                <Link key={action.label} href={action.href} className="block group">
+                  <div className="rounded-2xl border bg-card p-5 flex flex-col gap-3 cursor-pointer hover:-translate-y-1 hover:border-primary/50 hover:shadow-md transition-all h-full">
+                    <div className={`w-10 h-10 rounded-xl bg-${color}-500/20 flex items-center justify-center`}>
+                      <Icon className={`w-5 h-5 text-${color}-500`} />
+                    </div>
+                    <div>
+                      <h3 className="font-bold text-sm">{action.label}</h3>
+                      <p className="text-xs text-muted-foreground mt-0.5 leading-tight">{action.subtitle}</p>
+                    </div>
+                  </div>
+                </Link>
+              );
+            })}
           </div>
         </div>
 
@@ -356,11 +292,11 @@ export default function Dashboard() {
       </div>
 
       <div className="space-y-6 pt-4">
-        <h2 className="text-xl font-semibold tracking-tight">Achievements & XP</h2>
+        <h2 className="text-xl font-semibold tracking-tight">{persona.achievementsTitle}</h2>
         <div className="bg-card border rounded-xl p-4">
           <div className="flex justify-between text-sm font-medium mb-2">
-            <span>Level 7 — Study Scholar</span>
-            <span className="text-muted-foreground">840 / 1000 XP</span>
+            <span>{persona.levelName} 7 — {persona.levelTitles[6]}</span>
+            <span className="text-muted-foreground">840 / 1000 {persona.xpUnit}</span>
           </div>
           <Progress value={84} className="h-3" />
         </div>

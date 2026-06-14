@@ -16,21 +16,12 @@ import { Button } from "@/components/ui/button";
 import { FloatingAIButton } from "@/components/floating-ai-button";
 import { SpaceBackground } from "@/components/space-background";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
-
-const navItems = [
-  { href: "/", label: "Dashboard", icon: LayoutDashboard },
-  { href: "/chat", label: "AI Chat", icon: MessageSquare },
-  { href: "/pdf", label: "PDF Study", icon: FileText },
-  { href: "/image", label: "Image Study", icon: ImageIcon },
-  { href: "/quiz", label: "Quiz Generator", icon: HelpCircle },
-  { href: "/flashcards", label: "Flashcards", icon: BookOpen },
-  { href: "/profile", label: "Profile", icon: User },
-  { href: "/themes", label: "Theme Studio", icon: Palette },
-];
+import { usePersona } from "@/lib/use-persona";
 
 export default function Layout({ children }: { children: React.ReactNode }) {
   const [location] = useLocation();
   const { theme, setTheme } = useTheme();
+  const persona = usePersona();
 
   const themes = ["light", "dark", "theme-professional", "theme-pastel", "theme-space"];
   
@@ -39,6 +30,17 @@ export default function Layout({ children }: { children: React.ReactNode }) {
     const nextIndex = (currentIndex + 1) % themes.length;
     setTheme(themes[nextIndex]);
   };
+
+  const navItems = [
+    { href: "/", label: persona.nav.dashboard, icon: LayoutDashboard },
+    { href: "/chat", label: persona.nav.chat, icon: MessageSquare },
+    { href: "/pdf", label: persona.nav.pdf, icon: FileText },
+    { href: "/image", label: persona.nav.image, icon: ImageIcon },
+    { href: "/quiz", label: persona.nav.quiz, icon: HelpCircle },
+    { href: "/flashcards", label: persona.nav.flashcards, icon: BookOpen },
+    { href: "/profile", label: persona.nav.profile, icon: User },
+    { href: "/themes", label: persona.nav.themes, icon: Palette },
+  ];
 
   const LogoMark = () => (
     <div className="relative w-8 h-8 flex items-center justify-center animate-logo-pulse rounded hover:scale-105 transition-transform" style={{
@@ -58,9 +60,12 @@ export default function Layout({ children }: { children: React.ReactNode }) {
       {/* Desktop Sidebar */}
       <aside className="hidden md:flex flex-col w-64 border-r bg-sidebar border-sidebar-border z-20">
         <div className="p-6">
-          <div className="flex items-center gap-2 font-bold text-2xl tracking-tight">
-            <LogoMark />
-            <span className="text-primary">VersaAI</span>
+          <div className="flex flex-col">
+            <div className="flex items-center gap-2 font-bold text-2xl tracking-tight">
+              <LogoMark />
+              <span className="text-primary">VersaAI</span>
+            </div>
+            <p className="text-[10px] text-muted-foreground mt-0.5 font-normal tracking-normal">{persona.appTagline}</p>
           </div>
         </div>
         <nav className="flex-1 px-4 space-y-2 overflow-y-auto">
