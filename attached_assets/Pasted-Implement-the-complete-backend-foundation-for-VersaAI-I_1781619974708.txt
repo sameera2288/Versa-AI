@@ -1,0 +1,319 @@
+Implement the complete backend foundation for VersaAI.
+
+IMPORTANT:
+
+Do not redesign the frontend.
+
+Preserve all existing UI, pages, themes, animations, layouts, onboarding flows, dashboards, and Theme Studio.
+
+Integrate backend functionality into the existing application.
+
+The goal is to create a production-ready foundation that future AI features can build upon.
+
+---
+
+## TECH STACK
+
+Use modern, scalable technologies.
+
+Preferred stack:
+
+* React frontend (existing)
+* Node.js backend
+* Express API
+* PostgreSQL database
+* Prisma ORM
+* JWT Authentication
+
+Use clean architecture and best practices.
+
+---
+
+## AUTHENTICATION SYSTEM
+
+Implement:
+
+* Sign Up
+* Login
+* Logout
+* Forgot Password
+* Password Reset
+
+Authentication methods:
+
+* Email + Password
+* Google Login
+
+Requirements:
+
+* Secure password hashing
+* JWT authentication
+* Protected routes
+* Session persistence
+* Remember Me option
+
+---
+
+## USER PROFILE SYSTEM
+
+Each user should have:
+
+* Unique ID
+* Name
+* Email
+* Avatar
+* Join Date
+* Selected Theme
+* Saved Themes
+* Study Preferences
+
+Profile page should connect to real backend data.
+
+---
+
+## DATABASE DESIGN
+
+Create database schema for:
+
+Users
+
+Themes
+
+Saved Themes
+
+Achievements
+
+Study Statistics
+
+User Activity
+
+Quiz History
+
+Flashcard History
+
+PDF Upload History
+
+Image Upload History
+
+AI Chat History
+
+Usage Tracking
+
+Notifications
+
+Future Subscription Support
+
+Design for scalability.
+
+---
+
+## THEME PERSISTENCE
+
+When users:
+
+* Change themes
+* Create custom themes
+* Save themes
+
+Store everything in the database.
+
+Requirements:
+
+* Theme sync across devices
+* Remember last selected theme
+* Save favorite themes
+* Save custom themes
+
+---
+
+## USAGE TRACKING SYSTEM
+
+Track:
+
+Messages Used Today
+
+Messages Used This Month
+
+PDF Upload Count
+
+Image Upload Count
+
+Quiz Generation Count
+
+Flashcard Generation Count
+
+Study Time
+
+Daily Streak
+
+Longest Streak
+
+Achievements Earned
+
+Store everything in the database.
+
+---
+
+## ACHIEVEMENT SYSTEM
+
+Backend support for:
+
+🏆 First Quiz
+
+🔥 7 Day Streak
+
+📚 Flashcard Master
+
+🎯 Quiz Champion
+
+🚀 Early Adopter
+
+Requirements:
+
+* Automatic unlock tracking
+* Progress percentages
+* Achievement storage
+
+---
+
+## STUDY ANALYTICS
+
+Create backend support for:
+
+* Daily Activity
+* Weekly Activity
+* Monthly Activity
+* Learning Insights
+* Goal Tracking
+
+Store all analytics data.
+
+Use mock generation for now.
+
+---
+
+## NOTIFICATION SYSTEM
+
+Create notification infrastructure.
+
+Future notifications:
+
+* Study reminders
+* Streak warnings
+* Achievement unlocked
+* Weekly progress reports
+
+Store notifications in database.
+
+---
+
+## SETTINGS SYSTEM
+
+Allow users to save:
+
+Theme Preferences
+
+Study Preferences
+
+Notification Preferences
+
+Language Preferences
+
+Accessibility Preferences
+
+Persist all settings.
+
+---
+
+## ADMIN FOUNDATION
+
+Create admin roles and permissions.
+
+Future support:
+
+* User management
+* Analytics dashboard
+* Subscription management
+* Content moderation
+
+Do not build admin UI yet.
+
+Only backend structure.
+
+---
+
+## API STRUCTURE
+
+Create clean REST APIs.
+
+Examples:
+
+/api/auth
+
+/api/users
+
+/api/themes
+
+/api/settings
+
+/api/achievements
+
+/api/statistics
+
+/api/notifications
+
+/api/activity
+
+Use proper validation and error handling.
+
+---
+
+## SECURITY
+
+Implement:
+
+* Input validation
+* Rate limiting
+* Password hashing
+* JWT security
+* Secure API practices
+
+Follow production-grade standards.
+
+---
+
+## FUTURE COMPATIBILITY
+
+Prepare architecture for future features:
+
+AI Chat
+
+PDF Analysis
+
+Image Analysis
+
+Quiz Generation
+
+Flashcard Generation
+
+Subscriptions
+
+Advertisements
+
+Premium Plans
+
+Do not implement these features yet.
+
+Only prepare the backend foundation.
+
+---
+
+## FINAL GOAL
+
+Create a professional, scalable backend foundation that can support thousands of users and future AI-powered study features.
+
+The application should be ready for AI integration in the next phase.
+
+Do not break the existing frontend.
+
+Integrate backend functionality into the current VersaAI experience.

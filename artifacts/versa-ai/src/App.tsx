@@ -3,8 +3,10 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { ThemeProvider } from "@/lib/theme-provider";
+import { AuthProvider, useAuth } from "@/lib/auth-context";
 import Layout from "@/components/layout";
 import { Onboarding } from "@/components/onboarding";
+import AuthPage from "@/pages/auth";
 
 import Dashboard from "@/pages/dashboard";
 import Chat from "@/pages/chat";
@@ -34,19 +36,44 @@ function Router() {
   );
 }
 
+function AppShell() {
+  const { isAuthenticated, isLoading } = useAuth();
+  const hasOnboarded = !!localStorage.getItem("versa-ai-onboarded");
+
+  if (isLoading) {
+    return (
+      <div className="fixed inset-0 bg-background flex items-center justify-center">
+        <div className="w-8 h-8 border-2 border-primary border-t-transparent rounded-full animate-spin" />
+      </div>
+    );
+  }
+
+  if (!isAuthenticated) {
+    if (!hasOnboarded) {
+      return <Onboarding />;
+    }
+    return <AuthPage />;
+  }
+
+  return (
+    <WouterRouter base={import.meta.env.BASE_URL.replace(/\/$/, "")}>
+      <Layout>
+        <Router />
+      </Layout>
+    </WouterRouter>
+  );
+}
+
 function App() {
   return (
     <ThemeProvider defaultTheme="dark" storageKey="versa-ai-theme">
       <QueryClientProvider client={queryClient}>
-        <TooltipProvider>
-          <Onboarding />
-          <WouterRouter base={import.meta.env.BASE_URL.replace(/\/$/, "")}>
-            <Layout>
-              <Router />
-            </Layout>
-          </WouterRouter>
-          <Toaster />
-        </TooltipProvider>
+        <AuthProvider>
+          <TooltipProvider>
+            <AppShell />
+            <Toaster />
+          </TooltipProvider>
+        </AuthProvider>
       </QueryClientProvider>
     </ThemeProvider>
   );

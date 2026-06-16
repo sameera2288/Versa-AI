@@ -1,17 +1,25 @@
 import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { BookOpen, FileText, Target, Cpu, Upload, Image as ImageIcon, Check } from "lucide-react";
+import { BookOpen, FileText, Target, Cpu, Upload, Image as ImageIcon, Check, Mail, Lock, User, Eye, EyeOff, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useTheme } from "@/lib/theme-provider";
+import { useAuth } from "@/lib/auth-context";
 
 export function Onboarding() {
   const [isOpen, setIsOpen] = useState(false);
   const [step, setStep] = useState(1);
   const [selectedVibe, setSelectedVibe] = useState<string | null>(null);
+  const [selectedTheme, setSelectedTheme] = useState<string>("dark");
   const [selectedNeeds, setSelectedNeeds] = useState<string[]>([]);
-  const [name, setName] = useState("Alex");
+  const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [showPw, setShowPw] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [loading, setLoading] = useState(false);
   const { setTheme } = useTheme();
+  const { register } = useAuth();
 
   useEffect(() => {
     const onboarded = localStorage.getItem("versa-ai-onboarded");
@@ -20,10 +28,24 @@ export function Onboarding() {
     }
   }, []);
 
-  const handleComplete = () => {
-    localStorage.setItem("versa-ai-onboarded", "true");
-    localStorage.setItem("versa-ai-name", name);
-    setIsOpen(false);
+  const handleComplete = async () => {
+    setError(null);
+    if (!name.trim()) { setError("Please enter your name"); return; }
+    if (!email.trim()) { setError("Please enter your email"); return; }
+    if (password.length < 8) { setError("Password must be at least 8 characters"); return; }
+
+    setLoading(true);
+    try {
+      await register(name.trim(), email, password, selectedTheme);
+      localStorage.setItem("versa-ai-onboarded", "true");
+      localStorage.setItem("versa-ai-name", name.trim());
+      setIsOpen(false);
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : "Something went wrong";
+      setError(msg);
+    } finally {
+      setLoading(false);
+    }
   };
 
   if (!isOpen) return null;
@@ -86,6 +108,7 @@ export function Onboarding() {
                     key={vibe.id}
                     onClick={() => {
                       setSelectedVibe(vibe.id);
+                      setSelectedTheme(vibe.theme);
                       setTheme(vibe.theme);
                     }}
                     className={`rounded-2xl border-2 p-6 flex flex-col gap-3 cursor-pointer transition-all relative ${
@@ -163,49 +186,96 @@ export function Onboarding() {
               exit={{ opacity: 0, x: -50 }}
               className="flex flex-col text-center max-w-md mx-auto"
             >
-              <h2 className="text-3xl font-bold mb-2">You're almost ready, {name || "friend"}!</h2>
-              <p className="text-xl text-muted-foreground mb-8">Your personalized study space is set up</p>
+              <h2 className="text-3xl font-bold mb-2">Create Your Account</h2>
+              <p className="text-xl text-muted-foreground mb-8">Your personalized study space awaits</p>
               
-              <div className="rounded-2xl border bg-card p-6 mb-8 text-left space-y-6 shadow-sm">
-                <div>
-                  <h4 className="text-sm font-medium text-muted-foreground mb-2">Selected Vibe</h4>
-                  <div className="flex items-center gap-3">
-                    <span className="text-3xl">{selectedVibeData?.emoji}</span>
-                    <span className="font-bold text-lg">{selectedVibeData?.name}</span>
-                  </div>
-                </div>
-                
-                {selectedNeeds.length > 0 && (
-                  <div>
-                    <h4 className="text-sm font-medium text-muted-foreground mb-2">Focus Areas</h4>
-                    <div className="flex flex-wrap gap-2">
-                      {selectedNeeds.map(id => {
-                        const need = needs.find(n => n.id === id);
-                        return need ? (
-                          <span key={id} className="px-3 py-1 bg-primary/10 text-primary rounded-full text-sm font-medium border border-primary/20">
-                            {need.label}
-                          </span>
-                        ) : null;
-                      })}
+              <div className="rounded-2xl border bg-card p-6 mb-6 text-left space-y-4 shadow-sm">
+                {selectedVibeData && (
+                  <div className="flex items-center gap-3 pb-4 border-b">
+                    <span className="text-2xl">{selectedVibeData.emoji}</span>
+                    <div>
+                      <div className="text-xs text-muted-foreground">Selected Vibe</div>
+                      <div className="font-semibold">{selectedVibeData.name}</div>
                     </div>
                   </div>
                 )}
 
-                <div className="space-y-2">
-                  <label htmlFor="name" className="text-sm font-medium">What should we call you?</label>
-                  <Input 
-                    id="name" 
-                    value={name} 
-                    onChange={(e) => setName(e.target.value)} 
-                    className="h-12 text-lg px-4" 
+                <div className="relative">
+                  <User className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+                  <Input
+                    type="text"
                     placeholder="Your name"
+                    value={name}
+                    onChange={(e) => setName(e.target.value)}
+                    className="pl-10 h-12"
+                    autoComplete="name"
                   />
                 </div>
+
+                <div className="relative">
+                  <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+                  <Input
+                    type="email"
+                    placeholder="Email address"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    className="pl-10 h-12"
+                    autoComplete="email"
+                  />
+                </div>
+
+                <div className="relative">
+                  <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+                  <Input
+                    type={showPw ? "text" : "password"}
+                    placeholder="Password (min 8 characters)"
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    className="pl-10 pr-10 h-12"
+                    autoComplete="new-password"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowPw(v => !v)}
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
+                    tabIndex={-1}
+                  >
+                    {showPw ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                  </button>
+                </div>
+
+                {error && (
+                  <div className="text-sm text-red-500 bg-red-500/10 border border-red-500/20 rounded-lg px-3 py-2">
+                    {error}
+                  </div>
+                )}
               </div>
               
-              <Button size="lg" className="w-full text-lg h-14" onClick={handleComplete} disabled={!name.trim()}>
-                Start Studying →
+              <Button
+                size="lg"
+                className="w-full text-lg h-14"
+                onClick={handleComplete}
+                disabled={loading || !name.trim() || !email.trim() || password.length < 8}
+              >
+                {loading ? (
+                  <Loader2 className="w-5 h-5 animate-spin" />
+                ) : (
+                  "Start Studying →"
+                )}
               </Button>
+
+              <p className="mt-4 text-sm text-muted-foreground">
+                Already have an account?{" "}
+                <button
+                  onClick={() => {
+                    localStorage.setItem("versa-ai-onboarded", "true");
+                    setIsOpen(false);
+                  }}
+                  className="text-primary font-medium hover:underline"
+                >
+                  Sign in
+                </button>
+              </p>
             </motion.div>
           )}
         </AnimatePresence>

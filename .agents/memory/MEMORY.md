@@ -1,0 +1,2 @@
+- [VersaAI backend stack](versaai-backend.md) — auth, DB schema, and frontend integration decisions for VersaAI
+- [Orval codegen conflict fix](orval-codegen-fix.md) — how to resolve type/schema name collision in Zod output mode
