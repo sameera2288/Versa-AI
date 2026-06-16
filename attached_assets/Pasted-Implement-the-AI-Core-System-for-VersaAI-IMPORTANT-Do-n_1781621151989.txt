@@ -1,0 +1,264 @@
+Implement the AI Core System for VersaAI.
+
+IMPORTANT:
+
+Do not redesign the frontend.
+
+Preserve all existing UI, themes, onboarding, navigation, dashboard, and Theme Studio functionality.
+
+Integrate AI functionality into the existing application.
+
+---
+
+## GOAL
+
+Transform VersaAI into a fully functional AI-powered study assistant.
+
+Focus first on creating an excellent AI chat experience.
+
+Build the AI foundation that future PDF, image, quiz, and flashcard features will use.
+
+---
+
+## AI CHAT SYSTEM
+
+Implement a complete AI chat experience.
+
+Features:
+
+* New Chat
+* Chat History
+* Rename Chat
+* Delete Chat
+* Search Chats
+* Conversation Persistence
+* Message Timestamps
+
+Users should be able to return to previous conversations.
+
+Store chat history in the database.
+
+---
+
+## CHAT EXPERIENCE
+
+Create a modern AI experience.
+
+Requirements:
+
+* Streaming responses
+* Typing indicator
+* AI thinking animation
+* Smooth message rendering
+* Markdown support
+* Code block support
+* Copy message button
+* Regenerate response button
+
+---
+
+## AI MODES
+
+Create multiple AI study modes.
+
+🎓 Tutor Mode
+
+* Explains concepts clearly
+* Uses examples
+* Beginner friendly
+
+🧠 Exam Coach
+
+* Focuses on exam preparation
+* Provides revision strategies
+* Creates practice questions
+
+📚 Study Buddy
+
+* Friendly personality
+* Motivates students
+* Encourages learning
+
+✍️ Notes Assistant
+
+* Helps organize notes
+* Summarizes information
+* Improves study material
+
+🔬 Concept Explainer
+
+* Breaks down difficult topics
+* Uses analogies
+* Provides step-by-step explanations
+
+Users can switch modes at any time.
+
+---
+
+## SUGGESTED PROMPTS
+
+Add study-focused suggestions.
+
+Examples:
+
+Explain recursion simply
+
+Help me understand calculus
+
+Create a study plan
+
+Generate revision notes
+
+Prepare me for exams
+
+Create practice questions
+
+---
+
+## MESSAGE STORAGE
+
+Store:
+
+* User messages
+* AI responses
+* Chat titles
+* Chat timestamps
+* Selected AI mode
+
+Allow full conversation retrieval.
+
+---
+
+## CHAT ORGANIZATION
+
+Support:
+
+* Recent Chats
+* Pinned Chats
+* Search Chats
+* Chat Categories
+
+Future-ready architecture.
+
+---
+
+## CONTEXT MANAGEMENT
+
+Allow AI to maintain context throughout a conversation.
+
+Users should not need to repeat information in the same chat.
+
+Maintain conversation memory per chat session.
+
+---
+
+## USAGE TRACKING
+
+Track:
+
+Messages Today
+
+Messages This Month
+
+Average Chat Length
+
+Total Conversations
+
+Store all usage analytics.
+
+---
+
+## LIMIT SYSTEM FOUNDATION
+
+Prepare backend support for:
+
+Free Users
+
+* Daily message limits
+
+Premium Users
+
+* Higher limits
+
+Do not enforce limits yet.
+
+Only build the infrastructure.
+
+---
+
+## AI PROVIDER ABSTRACTION
+
+Design the architecture so AI providers can be swapped easily.
+
+Future support:
+
+* OpenAI
+* Gemini
+* OpenRouter
+* Groq
+* Together AI
+
+Use a provider abstraction layer.
+
+Do not hardcode the application to a single provider.
+
+---
+
+## ERROR HANDLING
+
+Handle:
+
+* API failures
+* Timeouts
+* Network issues
+* Invalid responses
+
+Display friendly user messages.
+
+---
+
+## SECURITY
+
+Protect:
+
+* API keys
+* User data
+* Chat history
+
+Follow best practices.
+
+---
+
+## FUTURE COMPATIBILITY
+
+Prepare architecture for:
+
+PDF Analysis
+
+Image Analysis
+
+Quiz Generation
+
+Flashcard Generation
+
+Study Plans
+
+Voice Features
+
+Premium Plans
+
+Advertisements
+
+Do not implement these features yet.
+
+Only prepare integration points.
+
+---
+
+## FINAL GOAL
+
+Create a professional AI chat system comparable to modern AI assistants.
+
+The AI Chat page should become the centerpiece of VersaAI.
+
+Focus on reliability, scalability, clean architecture, and excellent user experience.
