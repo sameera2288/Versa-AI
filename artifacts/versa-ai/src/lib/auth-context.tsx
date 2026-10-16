@@ -32,9 +32,13 @@ function cacheUser(user: UserProfile | null): void {
 }
 
 export function AuthProvider({ children }: { children: ReactNode }) {
-  const [user, setUser] = useState<UserProfile | null>(loadCachedUser);
+  const [user, setUser] = useState<UserProfile | null>(() =>
+    import.meta.env.DEV ? null : loadCachedUser()
+  );
   const [stats, setStats] = useState<UserStats | null>(null);
-  const [isLoading, setIsLoading] = useState(!!getToken() && !loadCachedUser());
+  const [isLoading, setIsLoading] = useState(
+    !import.meta.env.DEV && !!getToken() && !loadCachedUser()
+  );
 
   const updateUser = useCallback((u: UserProfile) => {
     setUser(u);
@@ -52,6 +56,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   useEffect(() => {
+    if (import.meta.env.DEV) {
+      clearToken();
+      cacheUser(null);
+      setUser(null);
+      setStats(null);
+      setIsLoading(false);
+      return;
+    }
+
     const token = getToken();
     if (!token) {
       setIsLoading(false);

@@ -18,7 +18,7 @@ const LogoMark = () => (
   </div>
 );
 
-export default function AuthPage() {
+export default function AuthPage({ onReturnToHome }: { onReturnToHome?: () => void }) {
   const [mode, setMode] = useState<"login" | "signup">("login");
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
@@ -168,6 +168,17 @@ export default function AuthPage() {
                   )}
                 </Button>
               </form>
+
+              {import.meta.env.DEV && onReturnToHome && (
+                <Button
+                  type="button"
+                  variant="outline"
+                  className="w-full mt-3"
+                  onClick={onReturnToHome}
+                >
+                  Return to Home
+                </Button>
+              )}
 
               <div className="mt-6 text-center text-sm text-muted-foreground">
                 {mode === "login" ? "Don't have an account?" : "Already have an account?"}{" "}
